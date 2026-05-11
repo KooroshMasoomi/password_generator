@@ -20,15 +20,23 @@ def password_generator(length: int, disable_flags: list) -> str:
     :return: The generated secure password string.
     """
     alphabet = string.ascii_letters + string.digits + string.punctuation
-    if "no_uppercase" in disable_flags:
-        alphabet = alphabet.strip(string.ascii_uppercase)
-    if "no_lowercase" in disable_flags:
-        alphabet = alphabet.strip(string.ascii_lowercase)
-    if "no_digit" in disable_flags:
-        alphabet = alphabet.strip(string.digits)
-    if "no_symbol" in disable_flags:
-        alphabet = alphabet.strip(string.punctuation)
 
+    # Create a translation table to remove specified character sets
+    chars_to_remove = ""
+    if "no_uppercase" in disable_flags:
+        chars_to_remove += string.ascii_uppercase
+    if "no_lowercase" in disable_flags:
+        chars_to_remove += string.ascii_lowercase
+    if "no_digit" in disable_flags:
+        chars_to_remove += string.digits
+    if "no_symbol" in disable_flags:
+        chars_to_remove += string.punctuation
+
+    # Create the translation table: the third argument specifies characters to delete
+    translator = str.maketrans("", "", chars_to_remove)
+
+    # Apply the translation to remove the unwanted characters
+    alphabet = alphabet.translate(translator)
     password = "".join(secrets.choice(alphabet) for i in range(length))
 
     return password
